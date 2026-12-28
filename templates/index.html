@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>NULLSAINT // THE OBSERVATORY</title>
+    <link rel="stylesheet"
+          href="/static/css/observatory.css">
+</head>
+<body>
+
+<header class="masthead">
+    <div class="brand">
+        <div class="sigil">◉</div>
+        <div>
+            <div class="eyebrow">NULLSAINT INDUSTRIES</div>
+            <h1>THE OBSERVATORY</h1>
+            <div class="subtitle">
+                WATCHTOWER // COMMAND INTERFACE
+            </div>
+        </div>
+    </div>
+    <div class="header-status">
+        <span id="system-status" class="status unknown">
+            INITIALIZING
+        </span>
+        <div id="clock">--:--:--</div>
+        <small>BUILD 0.5.0-DEV</small>
+    </div>
+</header>
+
+<nav class="navigation">
+    <a href="#overview">01 OVERVIEW</a>
+    <a href="#display">02 DISPLAY</a>
+    <a href="#hardware">03 HARDWARE</a>
+    <a href="#journal">04 JOURNAL</a>
+    <a href="#controls">05 CONTROL</a>
+</nav>
+
+<main>
+
+<section id="overview">
+    <div class="section-label">
+        01 // TELEMETRY OVERVIEW
+    </div>
+
+    <div class="metrics">
+        <article class="panel metric">
+            <label>SIGNATURE DATABASE</label>
+            <strong id="signatures">---</strong>
+            <small>REGISTERED SIGNATURES</small>
+        </article>
+
+        <article class="panel metric">
+            <label>DETECTION TIERS</label>
+            <strong id="tiers">--</strong>
+            <small>REPORTED CONFIGURATION</small>
+        </article>
+
+        <article class="panel metric">
+            <label>OPERATING MODE</label>
+            <strong id="mode">---</strong>
+            <small>RF SUBSYSTEM</small>
+        </article>
+
+        <article class="panel metric">
+            <label>SYSTEM UPTIME</label>
+            <strong id="uptime">--:--:--</strong>
+            <small>CONTROLLER SESSION</small>
+        </article>
+    </div>
+</section>
+
+<div class="workspace">
+
+    <section id="display" class="panel">
+        <div class="panel-header">
+            <span>02 // THE LIVING SIGIL</span>
+            <span class="tag">160 × 128</span>
+        </div>
+
+        <div class="monitor">
+            <div class="monitor-inner">
+                <img id="display-preview"
+                     alt="WATCHTOWER display preview"
+                     hidden>
+                <div id="preview-placeholder">
+                    AWAITING DISPLAY DATA
+                </div>
+            </div>
+            <div class="monitor-label">
+                <span class="led"></span>
+                DIVOOM // MINITOO
+            </div>
+        </div>
+
+        <div class="display-toolbar">
+            <button id="static-button">STATIC</button>
+            <button id="animation-button">ANIMATED</button>
+            <button id="refresh-button">REFRESH</button>
+        </div>
+        <div class="display-toolbar">
+            <button id="apply-display-mode">APPLY MODE</button>
+            <button id="restore-display">RESTORE DISPLAY</button>
+        </div>
+        <div id="display-command-feedback"
+             class="command-feedback" role="status">CONTROLS READY</div>
+        <div class="footnote">MINITOO PLAYBACK: <strong id="physical-mode">UNKNOWN</strong></div>
+
+
+        <div class="footnote">
+            SELECT A PREVIEW // APPLY TO MINITOO
+        </div>
+    </section>
+
+    <section id="hardware" class="panel">
+        <div class="panel-header">
+            03 // HARDWARE SUBSYSTEMS
+        </div>
+
+        <div class="device">
+            <div class="device-index">01</div>
+            <div class="device-info">
+                <h3>OUI-SPY UNIFIED BLUE</h3>
+                <small>USB SERIAL // JSON</small>
+            </div>
+            <span id="sniffer-status"
+                  class="status unknown">UNKNOWN</span>
+        </div>
+
+        <div class="device">
+            <div class="device-index">02</div>
+            <div class="device-info">
+                <h3>DIVOOM MINITOO</h3>
+                <small>BLUETOOTH // RFCOMM</small>
+            </div>
+            <span id="display-status"
+                  class="status unknown">UNKNOWN</span>
+        </div>
+
+        <div class="device">
+            <div class="device-index">03</div>
+            <div class="device-info">
+                <h3>WATCHTOWER CORE</h3>
+                <small>PYTHON // CONTROLLER</small>
+            </div>
+            <span id="controller-status"
+                  class="status unknown">UNKNOWN</span>
+        </div>
+
+        <div class="details">
+            <div>
+                <span>LAST DISPLAY TRANSFER</span>
+                <strong id="last-transfer">---</strong>
+            </div>
+            <div>
+                <span>STATE AGE</span>
+                <strong id="state-age">---</strong>
+            </div>
+            <div>
+                <span>CONTROLLER VERSION</span>
+                <strong id="version">---</strong>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+
+<section id="controls" class="panel control-panel">
+    <div class="panel-header">
+        <span>05 // DISPLAY CONTROL</span>
+        <span class="tag">PHYSICAL HARDWARE</span>
+    </div>
+
+    <div class="control-body">
+        <div class="brightness-heading">
+            <label for="brightness-slider">
+                SCREEN INTENSITY
+            </label>
+            <strong id="brightness-value">100%</strong>
+        </div>
+
+        <input type="range"
+               id="brightness-slider"
+               min="0" max="100"
+               step="5" value="100">
+
+        <div class="brightness-scale">
+            <span>MINIMUM</span>
+            <span>MAXIMUM</span>
+        </div>
+
+        <div class="brightness-presets">
+            <button data-brightness="25">25%</button>
+            <button data-brightness="50">50%</button>
+            <button data-brightness="75">75%</button>
+            <button data-brightness="100">100%</button>
+        </div>
+
+        <button id="apply-brightness">
+            APPLY INTENSITY
+        </button>
+
+        <div id="command-feedback"
+             class="command-feedback"
+             role="status">
+            AWAITING COMMAND
+        </div>
+    </div>
+</section>
+
+<section id="journal" class="panel">
+    <div class="panel-header">
+        <span>04 // SYSTEM JOURNAL</span>
+        <span id="event-count" class="tag">000 EVENTS</span>
+    </div>
+    <div id="journal-output" class="journal">
+        AWAITING SYSTEM EVENTS...
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <span>NULLSAINT // WATCHTOWER</span>
+    <span class="motto">ORDO AB CHAO</span>
+    <span>LOCAL SYSTEM INTERFACE</span>
+</footer>
+
+<script src="/static/js/observatory.js?v=2"></script>
+<script src="/static/js/display_controls.js?v=3"></script>
+</body>
+</html>
