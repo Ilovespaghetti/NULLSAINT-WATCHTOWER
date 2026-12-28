@@ -8,12 +8,9 @@ import sys
 import time
 import importlib.util
 from pathlib import Path
+from hardware_paths import MINITOO_REFERENCE
 
-REFERENCE = (
-    Path.home()
-    / "Projects/NULLSAINT-MINITOO"
-    / "reference/minitoo/minitoo.py"
-)
+REFERENCE = MINITOO_REFERENCE
 
 spec = importlib.util.spec_from_file_location(
     "minitoo_reference", REFERENCE

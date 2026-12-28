@@ -1,0 +1,23 @@
+{
+    "project": "NULLSAINT-WATCHTOWER",
+    "version": "0.3.0",
+    "theme": "THE ALL-SEEING",
+    "sniffer": {
+        "port": "/dev/ttyACM0",
+        "baudrate": 115200,
+        "mode": "WIFI"
+    },
+    "display": {
+        "name": "Divoom MiniToo",
+        "address": "YOUR_MINITOO_MAC",
+        "channel": 1,
+        "port": "/dev/rfcomm0",
+        "width": 160,
+        "height": 128,
+        "jpeg_quality": 95
+    },
+    "runtime": {
+        "refresh_seconds": 10,
+        "reconnect_seconds": 5
+    }
+}

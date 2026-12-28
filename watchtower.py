@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 from pathlib import Path
+from hardware_paths import MINITOO_REFERENCE
 from renderer import render
 from animator import animate
 import system_state as shared
@@ -23,11 +24,7 @@ CONFIG = json.loads(
     (ROOT / "config/hardware.json").read_text()
 )
 
-MINITOO = (
-    Path.home()
-    / "Projects/NULLSAINT-MINITOO"
-    / "reference/minitoo/minitoo.py"
-)
+MINITOO = MINITOO_REFERENCE
 
 OUTPUT = ROOT / "output/watchtower_live.png"
 OUTPUT.parent.mkdir(exist_ok=True)
