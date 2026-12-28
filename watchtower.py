@@ -1,0 +1,179 @@
+"""
+NULLSAINT // WATCHTOWER
+M4 - AWAKENING
+Version 0.3.0
+"""
+
+import json
+import time
+import serial
+import termios
+import subprocess
+import sys
+
+from pathlib import Path
+from renderer import render
+
+ROOT = Path(__file__).resolve().parent
+
+CONFIG = json.loads(
+    (ROOT / "config/hardware.json").read_text()
+)
+
+MINITOO = (
+    Path.home()
+    / "Projects/NULLSAINT-MINITOO"
+    / "reference/minitoo/minitoo.py"
+)
+
+OUTPUT = ROOT / "output/watchtower_live.png"
+OUTPUT.parent.mkdir(exist_ok=True)
+
+REFRESH = CONFIG["runtime"]["refresh_seconds"]
+
+def log(message):
+    stamp = time.strftime("%H:%M:%S")
+    print(f"[{stamp}] {message}", flush=True)
+
+
+def get_config(dev):
+    dev.write(b'{"cmd":"get_config"}\n')
+    dev.flush()
+
+    deadline = time.monotonic() + 5
+
+    while time.monotonic() < deadline:
+        raw = dev.readline()
+
+        if not raw:
+            continue
+
+        try:
+            msg = json.loads(raw.decode())
+        except (ValueError, UnicodeError):
+            continue
+
+        if isinstance(msg, dict):
+            if msg.get("event") == "config":
+                return msg
+
+    return None
+
+
+def update_display(state):
+    img = render(
+        signatures=state["signatures"],
+        tiers=state["tiers"],
+        online=state["online"],
+        mode=CONFIG["sniffer"]["mode"],
+        preview=False
+    )
+
+    img.save(OUTPUT)
+
+    log("Dashboard rendered")
+
+    try:
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(MINITOO),
+                "sendimage",
+                str(OUTPUT),
+                str(CONFIG["display"]["jpeg_quality"])
+            ],
+            capture_output=True,
+            text=True,
+            timeout=45
+        )
+
+        if result.returncode != 0:
+            log("DISPLAY: TRANSMISSION FAILED")
+            log(result.stderr[-500:])
+            return False
+
+        if "No response" in result.stdout:
+            log("DISPLAY: ACK UNVERIFIED")
+            return False
+
+        log("DISPLAY: TRANSFER COMPLETED")
+        return True
+
+    except subprocess.TimeoutExpired:
+        log("DISPLAY: TIMEOUT")
+        return False
+
+
+def main():
+    log("NULLSAINT // WATCHTOWER")
+    log("VERSION: 0.3.0")
+    log("THEME: THE ALL-SEEING")
+    log("ORDO AB CHAO")
+
+    state = {
+        "signatures": 0,
+        "tiers": 0,
+        "online": False
+    }
+
+    last_sent = None
+
+    while True:
+        try:
+            with serial.Serial(
+                CONFIG["sniffer"]["port"],
+                CONFIG["sniffer"]["baudrate"],
+                timeout=1
+            ) as dev:
+
+                time.sleep(2)
+                log("USB SERIAL OPEN")
+
+                while True:
+                    msg = get_config(dev)
+
+                    if msg:
+                        state = {
+                            "signatures": int(
+                                msg.get("oui_count", 0)
+                            ),
+                            "tiers": len(
+                                msg.get("tiers", [])
+                            ),
+                            "online": True
+                        }
+
+                        log(
+                            f"JSON ONLINE | "
+                            f"SIG.DB {state['signatures']:03} | "
+                            f"TIERS {state['tiers']:02}"
+                        )
+
+                    else:
+                        state["online"] = False
+                        log("JSON HANDSHAKE TIMEOUT")
+
+                    if state != last_sent:
+                        if update_display(state):
+                            last_sent = state.copy()
+
+                    time.sleep(REFRESH)
+
+        except (serial.SerialException, termios.error, OSError) as e:
+            log(f"USB ERROR: {e}")
+            state["online"] = False
+
+            if state != last_sent:
+                if update_display(state):
+                    last_sent = state.copy()
+
+            time.sleep(
+                CONFIG["runtime"]["reconnect_seconds"]
+            )
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        log("WATCHTOWER SHUTDOWN")

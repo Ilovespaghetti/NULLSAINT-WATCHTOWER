@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.log
+.env
+config/hardware.json
+logs/
+output/
+snapshots/
+renderer_*.py
+watchtower_*.py
