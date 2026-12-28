@@ -13,6 +13,7 @@ import sys
 
 from pathlib import Path
 from renderer import render
+from animator import animate
 
 ROOT = Path(__file__).resolve().parent
 
@@ -73,18 +74,35 @@ def update_display(state):
 
     log("Dashboard rendered")
 
+    if state["online"]:
+        animation = animate(
+            signatures=state["signatures"],
+            tiers=state["tiers"],
+            online=True,
+            mode=CONFIG["sniffer"]["mode"],
+            preview=False
+        )
+
+        command = [
+            sys.executable,
+            str(MINITOO.parents[2] / "scripts/sendgif.py"),
+            str(animation)
+        ]
+    else:
+        command = [
+            sys.executable,
+            str(MINITOO),
+            "sendimage",
+            str(OUTPUT),
+            str(CONFIG["display"]["jpeg_quality"])
+        ]
+
     try:
         result = subprocess.run(
-            [
-                sys.executable,
-                str(MINITOO),
-                "sendimage",
-                str(OUTPUT),
-                str(CONFIG["display"]["jpeg_quality"])
-            ],
+            command,
             capture_output=True,
             text=True,
-            timeout=45
+            timeout=90
         )
 
         if result.returncode != 0:
@@ -106,7 +124,7 @@ def update_display(state):
 
 def main():
     log("NULLSAINT // WATCHTOWER")
-    log("VERSION: 0.3.0")
+    log("VERSION: 0.4.1")
     log("THEME: THE ALL-SEEING")
     log("ORDO AB CHAO")
 

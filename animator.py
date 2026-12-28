@@ -15,7 +15,8 @@ def animate(
     online=True,
     mode="WIFI",
     frame_count=24,
-    duration=150
+    duration=150,
+    preview=True
 ):
     frames = []
 
@@ -27,7 +28,7 @@ def animate(
             tiers=tiers,
             online=online,
             mode=mode,
-            preview=True,
+            preview=preview,
             phase=phase if online else 0
         )
 
