@@ -1,7 +1,7 @@
 """
 NULLSAINT // WATCHTOWER
 M4 - AWAKENING
-Version 0.3.0
+Version 0.4.2
 """
 
 import json
@@ -31,6 +31,8 @@ OUTPUT = ROOT / "output/watchtower_live.png"
 OUTPUT.parent.mkdir(exist_ok=True)
 
 REFRESH = CONFIG["runtime"]["refresh_seconds"]
+DISPLAY_RETRY = 15
+DISPLAY_RESTORE = 120
 
 def log(message):
     stamp = time.strftime("%H:%M:%S")
@@ -122,9 +124,55 @@ def update_display(state):
         return False
 
 
+class DisplayRecovery:
+    def __init__(self):
+        self.last_sent = None
+        self.last_success = 0
+        self.next_attempt = 0
+        self.failed = False
+
+    def tick(self, state):
+        now = time.monotonic()
+
+        changed = state != self.last_sent
+        expired = now - self.last_success >= DISPLAY_RESTORE
+
+        if not (changed or expired or self.failed):
+            return
+
+        if now < self.next_attempt:
+            return
+
+        if self.failed:
+            log("DISPLAY: RECOVERY ATTEMPT")
+        elif not changed:
+            log("DISPLAY: PERIODIC RESTORATION")
+
+        try:
+            success = update_display(state)
+        except Exception as e:
+            log(f"DISPLAY ERROR: {type(e).__name__}")
+            success = False
+
+        now = time.monotonic()
+
+        if success:
+            if self.failed:
+                log("DISPLAY: RECOVERED")
+
+            self.last_sent = state.copy()
+            self.last_success = now
+            self.next_attempt = 0
+            self.failed = False
+        else:
+            self.failed = True
+            self.next_attempt = now + DISPLAY_RETRY
+            log("DISPLAY: RETRY SCHEDULED")
+
+
 def main():
     log("NULLSAINT // WATCHTOWER")
-    log("VERSION: 0.4.1")
+    log("VERSION: 0.4.2")
     log("THEME: THE ALL-SEEING")
     log("ORDO AB CHAO")
 
@@ -134,7 +182,7 @@ def main():
         "online": False
     }
 
-    last_sent = None
+    display = DisplayRecovery()
 
     while True:
         try:
@@ -171,9 +219,7 @@ def main():
                         state["online"] = False
                         log("JSON HANDSHAKE TIMEOUT")
 
-                    if state != last_sent:
-                        if update_display(state):
-                            last_sent = state.copy()
+                    display.tick(state)
 
                     time.sleep(REFRESH)
 
@@ -181,9 +227,7 @@ def main():
             log(f"USB ERROR: {e}")
             state["online"] = False
 
-            if state != last_sent:
-                if update_display(state):
-                    last_sent = state.copy()
+            display.tick(state)
 
             time.sleep(
                 CONFIG["runtime"]["reconnect_seconds"]

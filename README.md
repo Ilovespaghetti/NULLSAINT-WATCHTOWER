@@ -21,7 +21,7 @@ OUI-SPY Unified Blue and the Divoom MiniToo.
 
 ## Status
 
-v0.4.0 — Active development.
+v0.4.2 — Active development.
 Original MiniToo firmware preserved.
 
 **ORDO AB CHAO**
