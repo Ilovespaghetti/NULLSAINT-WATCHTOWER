@@ -7,6 +7,7 @@ Local API v0.5.0
 """
 
 import json
+import logging
 import time
 
 from pathlib import Path
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parent
 STATE_FILE = ROOT / "runtime/state.json"
 
 app = Flask(__name__)
+logging.getLogger("werkzeug").setLevel(logging.WARNING)
 
 
 def read_state():
@@ -127,6 +129,9 @@ def submit_command():
 
 
 if __name__ == "__main__":
+    from process_lock import acquire
+    instance_lock = acquire("observatory")
+
     app.run(
         host="127.0.0.1",
         port=5050,

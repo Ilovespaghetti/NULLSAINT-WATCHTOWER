@@ -34,7 +34,24 @@ DISPLAY_RETRY = 15
 DISPLAY_RESTORE = 120
 PREFERENCES = ROOT / "runtime/display_preferences.json"
 
+
+LAST_HEARTBEAT = (None, 0)
+
 def log(message):
+    global LAST_HEARTBEAT
+
+    if message.startswith("JSON ONLINE |"):
+        now = time.monotonic()
+        previous, timestamp = LAST_HEARTBEAT
+
+        if message == previous and now - timestamp < 60:
+            return
+
+        LAST_HEARTBEAT = (message, now)
+
+    elif message.startswith(("USB ERROR", "JSON HANDSHAKE TIMEOUT", "USB SERIAL OPEN")):
+        LAST_HEARTBEAT = (None, 0)
+
     stamp = time.strftime("%H:%M:%S")
     print(f"[{stamp}] {message}", flush=True)
     shared.add_log(message)
@@ -355,6 +372,9 @@ def main():
 
 
 if __name__ == "__main__":
+    from process_lock import acquire
+    instance_lock = acquire("controller")
+
     try:
         main()
     except KeyboardInterrupt:
