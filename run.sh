@@ -7,7 +7,9 @@ PY="$PWD/.venv/bin/python"
 
 MODE="${1:-all}"
 
-if [[ "$MODE" == "recover" ]]; then
+if [[ "$MODE" == "service" ]]; then
+    MODE=all
+elif [[ "$MODE" == "recover" ]]; then
     "$PY" hardwarectl.py reset
     MODE=all
 elif [[ "$MODE" == "all" || "$MODE" == "controller" ]]; then
