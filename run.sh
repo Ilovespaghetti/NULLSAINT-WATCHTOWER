@@ -5,7 +5,14 @@ cd "$(dirname "$0")"
 PY="$PWD/.venv/bin/python"
 
 
+
 MODE="${1:-all}"
+
+if [[ "$MODE" != "service" && "$MODE" != "status" ]] &&     systemctl --user is-active --quiet watchtower.service 2>/dev/null; then
+    echo "WATCHTOWER // ALREADY RUNNING AS A SERVICE"
+    exit 0
+fi
+
 
 if [[ "$MODE" == "service" ]]; then
     MODE=all
