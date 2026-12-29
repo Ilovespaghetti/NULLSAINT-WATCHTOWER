@@ -4,7 +4,21 @@ set -euo pipefail
 cd "$(dirname "$0")"
 PY="$PWD/.venv/bin/python"
 
-case "${1:-all}" in
+
+MODE="${1:-all}"
+
+if [[ "$MODE" == "recover" ]]; then
+    "$PY" hardwarectl.py reset
+    MODE=all
+elif [[ "$MODE" == "all" || "$MODE" == "controller" ]]; then
+    "$PY" hardwarectl.py connect
+fi
+
+case "$MODE" in
+    status)
+        exec "$PY" hardwarectl.py status
+        ;;
+
     controller)
         exec "$PY" -u watchtower.py
         ;;
@@ -30,7 +44,7 @@ case "${1:-all}" in
         wait -n "$CORE" "$WEB"
         ;;
     *)
-        echo "Usage: $0 [all|controller|observatory]"
+        echo "Usage: $0 [all|controller|observatory|status|recover]"
         exit 1
         ;;
 esac
