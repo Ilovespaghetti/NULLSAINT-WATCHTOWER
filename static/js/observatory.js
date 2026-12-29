@@ -174,18 +174,18 @@ async function poll() {
             running ? "online" : "offline"
         );
 
-        const displayStyle = {
-            TRANSFERRED: "online",
-            TRANSMITTING: "pending",
-            RETRYING: "pending",
-            UNKNOWN: "unknown"
+        const health = {
+            TRANSFERRED: ["TRANSFER OK", "online"],
+            TRANSMITTING: ["CONNECTING", "pending"],
+            RETRYING: ["UNREACHABLE", "offline"],
+            UNKNOWN: ["UNKNOWN", "unknown"]
         };
 
-        status(
-            "display-status",
-            display.status ?? "UNKNOWN",
-            displayStyle[display.status] ?? "unknown"
-        );
+        const [label, style] = running
+            ? (health[display.status] ?? health.UNKNOWN)
+            : health.UNKNOWN;
+
+        status("display-status", label, style);
 
         text("version", state.version);
 

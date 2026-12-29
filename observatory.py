@@ -3,7 +3,7 @@ from flask import request
 from flask import render_template
 """
 NULLSAINT // THE OBSERVATORY
-Local API v0.5.0-dev
+Local API v0.5.0
 """
 
 import json

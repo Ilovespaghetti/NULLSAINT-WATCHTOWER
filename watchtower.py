@@ -1,7 +1,7 @@
 """
 NULLSAINT // WATCHTOWER
 M4 - AWAKENING
-Version 0.4.2
+Version 0.5.0
 """
 
 import json
@@ -284,7 +284,7 @@ def main():
     queue.recover()
     shared.set_controller("RUNNING")
     log("NULLSAINT // WATCHTOWER")
-    log("VERSION: 0.5.0-dev")
+    log("VERSION: 0.5.0")
     log("THEME: THE ALL-SEEING")
     log("ORDO AB CHAO")
 

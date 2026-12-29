@@ -20,7 +20,7 @@ LOCK = threading.RLock()
 
 STATE = {
     "project": "NULLSAINT-WATCHTOWER",
-    "version": "0.5.0-dev",
+    "version": "0.5.0",
     "theme": "THE ALL-SEEING",
     "controller": "STARTING",
     "sniffer": {
